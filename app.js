@@ -121,7 +121,7 @@
   addSong("london-bridge","London Bridge","Classic","Traditional · public domain",100,seq([67,69,67,65,64,65,67,64,65,67,67,69,67,65,64,65,67],.7,.55),"linear-gradient(145deg,#d9a98d,#946b64 58%,#392f38)","♜","0:31");
   addSong("row-row","Row, Row, Row Your Boat","Classic","Traditional · public domain",108,seq([60,60,60,62,64,64,62,64,65,67,72,72,72,67,67,67,64,64,64,60,60,60],.62,.48),"linear-gradient(145deg,#8ab7ba,#487c82 58%,#1e3942)","♧","0:33");
   addSong("amazing-grace","Amazing Grace","Classic","Traditional hymn · public domain",76,seq([67,72,76,72,76,74,72,69,67,67,72,76,72,69,67],1,.9),"linear-gradient(145deg,#c2b59e,#7c766b 58%,#33353a)","✧","0:48");
-\n  let audio = null, master = null, reverbSend = null, delaySend = null, activeVoices = new Map(), voiceCounter = 0;
+  let audio = null, master = null, reverbSend = null, delaySend = null, activeVoices = new Map(), voiceCounter = 0;
   let recording = false, recordingStartedAt = 0, recordingEvents = [], takeTimer = null, takeDuration = 0, takes = saved.takes || [];
   let currentInstrumentId = saved.instrument || "velvet-grand";
   let selectedCategory = "All", songFilter = "All", selectedDrum = "kick", activeSongTimers = [], songIsPlaying = false, seqTimer = null, seqStep = 0;
