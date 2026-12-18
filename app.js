@@ -279,7 +279,12 @@
     $("#songCount").textContent=list.length+" TRACKS";
     $("#featuredSongs").innerHTML=songs.slice(0,4).map(card).join("");
   }
-  function stopSong() {activeSongTimers.forEach(clearTimeout);activeSongTimers=[];songIsPlaying=false;currentSong=null;}
+  function stopSong() {
+    activeSongTimers.forEach(clearTimeout);activeSongTimers=[];songIsPlaying=false;currentSong=null;
+    [...activeVoices.keys()].filter(id=>String(id).startsWith("song-")).forEach(id=>stopNote(id,false));
+    $("#audioStatus").textContent="Audio ready";
+    if(activeVoices.size===0)$(".audio-bars").classList.remove("playing");
+  }
   function startSong(song) {
     stopSong();ensureAudio();currentSong=song;songIsPlaying=true;const secondsPerBeat=60/song.bpm;
     const maxBeat=Math.max(...song.events.map(e=>e.beat+e.duration),4);
@@ -430,6 +435,8 @@
   document.addEventListener("keydown",e=>{
     const tag=document.activeElement?.tagName;if(["INPUT","TEXTAREA","SELECT"].includes(tag)||document.activeElement?.isContentEditable)return;
     const k=e.key.toLowerCase();if(k==="escape"){stopSong();if(seqTimer)toggleSequencer();closeModal();return;}
+    if(["1","2","3","4"].includes(k)){setView(({1:"play",2:"library",3:"studio",4:"learn"})[k]);return;}
+    if(k==="/" && !["INPUT","TEXTAREA","SELECT"].includes(tag)){$("#instrumentSearch").focus();e.preventDefault();return;}
     if(e.repeat)return;
     const index=COMPUTER_KEYS.indexOf(k);if(index<0)return;
     e.preventDefault();const midi=12*(octave+1)+index,id="computer-"+k;computerHeld.set(k,id);playNote(midi,id);
@@ -466,6 +473,7 @@
   $("#randomSound").addEventListener("click",()=>{const options=instrumentData.filter(i=>i.id!==currentInstrumentId);selectInstrument(options[Math.floor(Math.random()*options.length)].id);showToast("Random sound selected.");});
   $("#newRecording").addEventListener("click",()=>{setView("studio");startRecording();});
   $("#midiButton").addEventListener("click",connectMidi);
+  $("#stopPlayback").addEventListener("click",()=>{stopSong();if(seqTimer)toggleSequencer();showToast("Playback stopped.");});
   $("#menuButton").addEventListener("click",()=>$("#sidebar").classList.toggle("mobile-open"));
   $("#octaveDown").addEventListener("click",()=>{octave=clamp(octave-1,1,6);settings.octave=octave;renderPiano();persist();});
   $("#octaveUp").addEventListener("click",()=>{octave=clamp(octave+1,1,6);settings.octave=octave;renderPiano();persist();});
