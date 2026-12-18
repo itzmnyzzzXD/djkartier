@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b11">
+  <meta name="description" content="KEYSTAGE is a free, browser-based piano and music studio. Play instruments, explore original songs, record ideas, and customize your sound.">
+  <title>KEYSTAGE — Play without limits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%238b7cff'/%3E%3Cpath d='M13 15h8v34h-8zm15 0h8v34h-8zm15 0h8v34h-8z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Keystage home">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-word">KEYSTAGE<span class="brand-dot">.</span><small>YOUR SOUND. YOUR SPACE.</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="play"><span class="nav-icon">⌁</span><span>Play</span><kbd>1</kbd></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▤</span><span>Song library</span><kbd>2</kbd></button>
+        <button class="nav-item" data-view="studio"><span class="nav-icon">▦</span><span>Studio</span><kbd>3</kbd></button>
+        <button class="nav-item" data-view="learn"><span class="nav-icon">◉</span><span>Practice</span><kbd>4</kbd></button>
+      </nav>
+      <div class="sidebar-label sound-label">YOUR SOUNDS <button class="tiny-add" id="savePreset" title="Save current sound">+</button></div>
+      <div class="favorite-list" id="favoriteList"><div class="empty-favorites">Star sounds to pin them here.</div></div>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-card">
+        <div class="sidebar-card-orb"></div>
+        <span class="eyebrow">NO PAYWALLS. EVER.</span>
+        <strong>Your studio, unlocked.</strong>
+        <p>Every instrument and creative tool is ready to use.</p>
+        <span class="free-stamp"><i></i> 100% FREE</span>
+      </div>
+      <button class="nav-item settings-nav" data-view="settings"><span class="nav-icon">⚙</span><span>Customize</span></button>
+      <div class="sidebar-bottom"><span class="status-dot"></span> All sounds available <span class="version">v1.0</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> KEYSTAGE<span class="brand-dot">.</span></div>
+        <div class="breadcrumbs"><span>WORKSPACE</span><b>/</b><strong id="breadcrumbCurrent">PLAY</strong></div>
+        <div class="top-actions">
+          <div class="audio-indicator"><span class="audio-bars"><i></i><i></i><i></i><i></i></span><span id="audioStatus">Audio ready</span></div>
+          <button class="icon-button" id="midiButton" title="Connect MIDI keyboard" aria-label="Connect MIDI keyboard">⌘</button>
+          <button class="avatar-button" id="profileButton" title="Local workspace">K</button>
+        </div>
+      </header>
+
+      <section class="view active-view" id="view-play">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="live-dot"></span> YOUR CREATIVE SPACE</div><h1>Make something <em>good.</em></h1><p>Pick a sound, find a melody, and make it yours.</p></div>
+          <div class="heading-actions"><button class="button button-quiet" id="randomSound"><span>✳</span> Surprise me</button><button class="button button-primary" id="newRecording"><span>●</span> Record idea</button></div>
+        </div>
+
+        <div class="play-layout">
+          <section class="instrument-panel panel">
+            <div class="panel-heading"><div><span class="eyebrow">SOUND BROWSER</span><h2>Instruments <span class="count-pill" id="instrumentCount">40+</span></h2></div><button class="panel-more" id="instrumentFilterToggle" title="Filter instruments">☷</button></div>
+            <label class="search-box"><span>⌕</span><input id="instrumentSearch" type="search" placeholder="Find a sound..." autocomplete="off"><kbd>/</kbd></label>
+            <div class="category-tabs" id="categoryTabs">
+              <button class="category-tab active" data-category="All">All</button>
+              <button class="category-tab" data-category="Keys">Keys</button>
+              <button class="category-tab" data-category="Synth">Synth</button>
+              <button class="category-tab" data-category="Strings">Strings</button>
+              <button class="category-tab" data-category="World">World</button>
+              <button class="category-tab" data-category="Bass">Bass</button>
+            </div>
+            <div class="instrument-list" id="instrumentList" role="listbox" aria-label="Instruments"></div>
+            <div class="instrument-foot"><span><i class="tiny-wave"></i> SYNTH ENGINE</span><span id="visibleInstrumentCount">0 sounds</span></div>
+          </section>
+
+          <section class="workbench">
+            <div class="current-sound panel">
+              <div class="sound-art" id="soundArt"><div class="sound-art-grid"></div><div class="sound-art-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="sound-art-label">KS / 001</span></div>
+              <div class="sound-info"><div class="eyebrow">NOW PLAYING</div><h2 id="currentInstrument">Velvet Grand</h2><p id="currentDescription">A warm, intimate concert piano tone.</p><div class="sound-tags"><span id="currentCategory">KEYS</span><span>● FREE PRESET</span></div></div>
+              <div class="sound-actions"><button class="icon-button favorite-button" id="favoriteCurrent" title="Add to favorites">☆</button><button class="icon-button" id="soundOptions" title="Sound controls">•••</button></div>
+            </div>
+
+            <div class="keyboard-panel panel">
+              <div class="keyboard-topline"><div class="keyboard-title"><span class="eyebrow">LIVE INSTRUMENT</span><h2>Play your keys</h2></div><div class="keyboard-controls"><button class="octave-button" id="octaveDown" aria-label="Lower octave">−</button><span class="octave-readout" id="octaveReadout">C4 — C6</span><button class="octave-button" id="octaveUp" aria-label="Raise octave">+</button><span class="control-divider"></span><button class="key-label-toggle active" id="toggleLabels" title="Toggle note labels">NOTE LABELS</button></div></div>
+              <div class="keyboard-hint"><span>CLICK OR TOUCH TO PLAY</span><span>KEYBOARD: A W S E D F T G Y H U J K</span></div>
+              <div class="piano-viewport" id="pianoViewport"><div class="piano" id="piano" aria-label="Two octave piano keyboard"></div></div>
+              <div class="keyboard-bottom"><span><i class="status-dot"></i> MULTI-TOUCH ENABLED</span><span id="heldNotes">0 NOTES HELD</span></div>
+            </div>
+
+            <div class="control-grid">
+              <section class="mini-panel panel">
+                <div class="mini-panel-heading"><div><span class="eyebrow">TONE SHAPING</span><h3>Sound controls</h3></div><span class="knob-icon">◌</span></div>
+                <div class="slider-row"><label for="toneFilter">Filter</label><input id="toneFilter" type="range" min="200" max="12000" value="8200"><output id="toneFilterValue">8.2k</output></div>
+                <div class="slider-row"><label for="toneAttack">Attack</label><input id="toneAttack" type="range" min="0" max="100" value="8"><output id="toneAttackValue">8ms</output></div>
+                <div class="slider-row"><label for="toneRelease">Release</label><input id="toneRelease" type="range" min="30" max="1800" value="420"><output id="toneReleaseValue">420ms</output></div>
+              </section>
+              <section class="mini-panel panel">
+                <div class="mini-panel-heading"><div><span class="eyebrow">SPACE & DEPTH</span><h3>Effects rack</h3></div><span class="knob-icon">⌁</span></div>
+                <div class="slider-row"><label for="reverbAmount">Reverb</label><input id="reverbAmount" type="range" min="0" max="100" value="22"><output id="reverbValue">22%</output></div>
+                <div class="slider-row"><label for="delayAmount">Delay</label><input id="delayAmount" type="range" min="0" max="75" value="0"><output id="delayValue">0%</output></div>
+                <div class="slider-row"><label for="masterVolume">Volume</label><input id="masterVolume" type="range" min="0" max="100" value="75"><output id="volumeValue">75%</output></div>
+              </section>
+            </div>
+          </section>
+        </div>
+
+        <section class="lower-section">
+          <div class="section-heading"><div><span class="eyebrow">START WITH A SPARK</span><h2>Play a song</h2></div><button class="text-link" data-open-view="library">Browse all songs <span>↗</span></button></div>
+          <div class="song-strip" id="featuredSongs"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-library">
+        <div class="page-heading"><div><div class="eyebrow">THE SONGBOOK</div><h1>Find your <em>next sound.</em></h1><p>Original sketches, classic public-domain melodies, and little practice pieces.</p></div><div class="heading-actions"><label class="search-box library-search"><span>⌕</span><input id="songSearch" type="search" placeholder="Search songs..."></label></div></div>
+        <div class="library-filters"><button class="filter-chip active" data-song-filter="All">All songs</button><button class="filter-chip" data-song-filter="Original">Originals</button><button class="filter-chip" data-song-filter="Classic">Classics</button><button class="filter-chip" data-song-filter="Practice">Practice</button><span class="library-count" id="songCount"></span></div>
+        <div class="song-grid" id="songGrid"></div>
+        <div class="copyright-note">The “Ural Mountains” demo is an original in-app composition, not a transcription of the commercially released track with the same title.</div>
+      </section>
+
+      <section class="view" id="view-studio">
+        <div class="page-heading"><div><div class="eyebrow">IDEAS INTO MUSIC</div><h1>Your mini <em>studio.</em></h1><p>Record a performance, layer a beat, and save the idea locally.</p></div><div class="heading-actions"><button class="button button-quiet" id="exportRecording">Export MIDI</button><button class="button button-primary" id="studioRecord">● Start recording</button></div></div>
+        <div class="studio-grid">
+          <section class="panel recorder-panel"><div class="panel-heading"><div><span class="eyebrow">PERFORMANCE CAPTURE</span><h2>Take recorder</h2></div><span class="record-state" id="recordState"><i></i> READY</span></div><div class="record-display"><div class="record-time" id="recordTime">00:00.0</div><div class="record-wave" id="recordWave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><p id="recordHint">Your next notes will appear here. Press record, then play.</p></div><div class="record-actions"><button class="button button-primary" id="recordToggle">● Record</button><button class="button button-quiet" id="playTake" disabled>▶ Play take</button><button class="button button-quiet" id="clearTake">Clear</button></div><div class="saved-takes" id="savedTakes"></div></section>
+          <section class="panel beat-panel"><div class="panel-heading"><div><span class="eyebrow">RHYTHM BUILDER</span><h2>Step sequencer</h2></div><div class="tempo-control"><label for="tempo">BPM</label><input type="number" id="tempo" min="50" max="180" value="110"></div></div><div class="drum-selector"><button class="drum-tab active" data-drum="kick">Kick</button><button class="drum-tab" data-drum="snare">Snare</button><button class="drum-tab" data-drum="hat">Hi-hat</button><button class="drum-tab" data-drum="clap">Clap</button></div><div class="step-grid" id="stepGrid"></div><div class="sequencer-actions"><button class="button button-primary" id="sequencePlay">▶ Play beat</button><button class="button button-quiet" id="sequenceClear">Clear pattern</button><span class="step-status" id="stepStatus">16 STEPS · 4 BARS</span></div></section>
+        </div>
+        <section class="panel project-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR LOCAL PROJECTS</span><h2>Saved ideas</h2></div><button class="button button-quiet" id="saveProject">＋ Save project</button></div><div id="projectList" class="project-list"><div class="empty-state">Your saved projects will show up here.</div></div></section>
+      </section>
+
+      <section class="view" id="view-learn">
+        <div class="page-heading"><div><div class="eyebrow">PRACTICE ROOM</div><h1>Build your <em>instinct.</em></h1><p>Warm up with notes, scales, and chord shapes at your own pace.</p></div></div>
+        <div class="practice-grid"><section class="panel practice-card"><div class="practice-symbol">♬</div><span class="eyebrow">NOTE TRAINER</span><h2>Find the note</h2><p>See a note, play it on the keyboard, and build faster recognition.</p><div class="target-note" id="targetNote">C4</div><div class="practice-score"><span id="practiceScore">0 correct</span><span id="practiceStreak">0 streak</span></div><button class="button button-primary" id="nextNote">Start practice</button></section><section class="panel practice-card scale-card"><div class="practice-symbol">⌁</div><span class="eyebrow">SCALE EXPLORER</span><h2>Explore a scale</h2><p>Choose a key and hear each note in a scale, one at a time.</p><div class="scale-controls"><select id="scaleRoot"><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="A">A</option><option value="B">B</option><option value="Bb">B♭</option><option value="F#">F♯</option></select><select id="scaleType"><option value="major">Major</option><option value="minor">Natural minor</option><option value="pentatonic">Major pentatonic</option><option value="blues">Blues</option></select></div><div class="scale-notes" id="scaleNotes"></div><button class="button button-primary" id="playScale">▶ Play scale</button></section></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h1>Set the <em>scene.</em></h1><p>Shape the look, colors, and behavior of your workspace.</p></div></div>
+        <div class="settings-grid">
+          <section class="panel settings-panel"><div class="panel-heading"><div><span class="eyebrow">VISUAL ATMOSPHERE</span><h2>Backgrounds</h2></div></div><div class="background-options" id="backgroundOptions"><button class="background-option selected" data-background="midnight"><span class="bg-preview bg-midnight"></span><b>Midnight</b><small>Deep violet glow</small></button><button class="background-option" data-background="ocean"><span class="bg-preview bg-ocean"></span><b>Deep ocean</b><small>Blue & cyan</small></button><button class="background-option" data-background="ember"><span class="bg-preview bg-ember"></span><b>Ember</b><small>Warm, burnt tones</small></button><button class="background-option" data-background="forest"><span class="bg-preview bg-forest"></span><b>Forest</b><small>Soft green light</small></button><button class="background-option" data-background="mono"><span class="bg-preview bg-mono"></span><b>Monochrome</b><small>Quiet grayscale</small></button><button class="background-option" data-background="aurora"><span class="bg-preview bg-aurora"></span><b>Aurora</b><small>Polar night colors</small></button></div><div class="setting-row"><div><b>Custom accent color</b><small>Choose the color for active controls.</small></div><input type="color" id="accentColor" value="#9b8cff"></div><div class="setting-row"><div><b>Custom background image</b><small>Use an image from your device. Stored on this device.</small></div><label class="button button-quiet upload-button">Choose image<input type="file" id="backgroundUpload" accept="image/*" hidden></label></div><button class="text-link remove-background" id="removeCustomBackground">Remove custom image</button></section>
+          <section class="panel settings-panel"><div class="panel-heading"><div><span class="eyebrow">PLAYBACK PREFERENCES</span><h2>Keyboard & audio</h2></div></div><div class="setting-row"><div><b>Show note labels</b><small>Display note names on the piano.</small></div><button class="switch on" id="showLabelsSwitch" role="switch" aria-checked="true"></button></div><div class="setting-row"><div><b>Show computer key hints</b><small>Show which keyboard keys play each note.</small></div><button class="switch on" id="showComputerSwitch" role="switch" aria-checked="true"></button></div><div class="setting-row"><div><b>Metronome click</b><small>Use a click while recording or practicing.</small></div><button class="switch" id="metronomeSwitch" role="switch" aria-checked="false"></button></div><div class="setting-row"><div><b>Reduce motion</b><small>Turn down ambient and key animations.</small></div><button class="switch" id="motionSwitch" role="switch" aria-checked="false"></button></div><div class="setting-row"><div><b>Reset workspace</b><small>Restore the default look and controls.</small></div><button class="button button-quiet" id="resetSettings">Reset</button></div></section>
+        </div>
+        <section class="panel about-panel"><div class="about-mark">K.</div><div><span class="eyebrow">ABOUT KEYStage</span><h2>A little more room to make music.</h2><p>KEYSTAGE is a free, local-first music playground. Your saved recordings and settings stay in this browser. No accounts, subscriptions, or paid sound packs.</p><span class="free-stamp"><i></i> OPEN STUDIO · NO SUBSCRIPTIONS</span></div></section>
+      </section>
+
+      <footer class="app-footer"><span>KEYSTAGE<span class="brand-dot">.</span> <span class="footer-muted">MAKE ROOM FOR MUSIC.</span></span><span>LOCAL-FIRST · NO PAYWALLS · NO ACCOUNT REQUIRED</span></footer>
+    </main>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><span class="eyebrow" id="modalEyebrow">SOUND DESIGN</span><h2 id="modalTitle">Save your sound</h2><div id="modalContent"></div><div class="modal-actions" id="modalActions"></div></section></div>
+  <script src="app.js"></script>
+</body>
+</html>
