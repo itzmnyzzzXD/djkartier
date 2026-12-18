@@ -111,7 +111,17 @@
   addSong("warmup-c","Practice","Practice","C major · 5 notes",100,seq([60,62,64,65,67,65,64,62,60],.55,.4),"linear-gradient(145deg,#a99ed7,#5e578d 58%,#25253a)","C","0:19");
   addSong("minor-step","Minor Steps","Practice","A minor · five-finger pattern",100,seq([57,59,60,62,64,62,60,59,57],.55,.4),"linear-gradient(145deg,#9c9bbf,#5e607b 58%,#24283b)","A","0:19");
 
-  let audio = null, master = null, reverbSend = null, delaySend = null, activeVoices = new Map(), voiceCounter = 0;
+
+  addSong("mountain-echo","Mountain Echo","Original","Wide · cinematic",98,seq([60,67,71,74,72,71,67,64,62,69,72,76,74,72,69,65],.72,.62),"linear-gradient(145deg,#8d9fbb,#4c5e7a 58%,#1b2637)","⌁","0:39");
+  addSong("cloud-atlas","Cloud Atlas","Original","Floating · gentle",84,seq([65,69,72,77,76,72,69,67,64,67,71,76,74,71,67,64],.95,.82),"linear-gradient(145deg,#b9c5d7,#687b9c 58%,#29364b)","☁","0:49");
+  addSong("slow-burn","Slow Burn","Original","Warm · late night",90,seq([57,64,69,72,71,69,64,62,59,66,71,74,72,71,66,62],.75,.7),"linear-gradient(145deg,#ce997a,#88585a 58%,#302735)","◒","0:41");
+  addSong("signal-bloom","Signal Bloom","Original","Bright · electronic",122,seq([67,71,74,79,77,74,71,69,65,69,72,77,76,72,69,67],.48,.34),"linear-gradient(145deg,#7cbfc4,#496887 58%,#1a253b)","✳","0:29");
+  addSong("frostline","Frostline","Original","Winter · spacious",76,seq([72,76,79,84,83,79,76,72,69,72,76,81,79,76,72,69],1,.88),"linear-gradient(145deg,#c4d7e4,#6884a0 58%,#26364b)","❄","0:54");
+  addSong("frere-jacques","Frère Jacques","Classic","Traditional · public domain",104,seq([62,64,66,62,62,64,66,62,66,67,69,66,67,69,69,71,69,67,66,62,69,71,69,67,66,62],.72,.58),"linear-gradient(145deg,#d5bf92,#8a7655 58%,#35302a)","♬","0:37");
+  addSong("london-bridge","London Bridge","Classic","Traditional · public domain",100,seq([67,69,67,65,64,65,67,64,65,67,67,69,67,65,64,65,67],.7,.55),"linear-gradient(145deg,#d9a98d,#946b64 58%,#392f38)","♜","0:31");
+  addSong("row-row","Row, Row, Row Your Boat","Classic","Traditional · public domain",108,seq([60,60,60,62,64,64,62,64,65,67,72,72,72,67,67,67,64,64,64,60,60,60],.62,.48),"linear-gradient(145deg,#8ab7ba,#487c82 58%,#1e3942)","♧","0:33");
+  addSong("amazing-grace","Amazing Grace","Classic","Traditional hymn · public domain",76,seq([67,72,76,72,76,74,72,69,67,67,72,76,72,69,67],1,.9),"linear-gradient(145deg,#c2b59e,#7c766b 58%,#33353a)","✧","0:48");
+\n  let audio = null, master = null, reverbSend = null, delaySend = null, activeVoices = new Map(), voiceCounter = 0;
   let recording = false, recordingStartedAt = 0, recordingEvents = [], takeTimer = null, takeDuration = 0, takes = saved.takes || [];
   let currentInstrumentId = saved.instrument || "velvet-grand";
   let selectedCategory = "All", songFilter = "All", selectedDrum = "kick", activeSongTimers = [], songIsPlaying = false, seqTimer = null, seqStep = 0;
@@ -256,10 +266,11 @@
     $("#favoriteCurrent").classList.toggle("is-favorite",favorites.includes(id));$("#favoriteCurrent").textContent=favorites.includes(id)?"★":"☆";
     renderInstrumentList();persist();
   }
+  function escapeHtml(value) {return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");}
   function renderFavorites() {
     const entries=favorites.map(id=>instrumentData.find(i=>i.id===id)).filter(Boolean);
     const favHtml=entries.slice(0,6).map(i=>'<button class="instrument-fav" data-quick-instrument="'+i.id+'"><span class="fav-dot" style="--fav-color:'+i.colour+'"></span>'+i.name+'</button>').join("");
-    const presetHtml=savedPresets.slice(0,4).map(p=>'<button class="instrument-fav" data-quick-preset="'+p.id+'"><span class="fav-dot preset-dot"></span>'+p.name+'</button>').join("");
+    const presetHtml=savedPresets.slice(0,4).map(p=>'<button class="instrument-fav" data-quick-preset="'+p.id+'"><span class="fav-dot preset-dot"></span>'+escapeHtml(p.name)+'</button>').join("");
     $("#favoriteList").innerHTML=(favHtml||'<div class="empty-favorites">Star sounds to pin them here.</div>')+(presetHtml?'<div class="favorite-section-label">SAVED PRESETS</div>'+presetHtml:"");
   }
   function loadSavedPreset(id) {
@@ -399,6 +410,7 @@
     if(settings.customBackground){document.body.classList.add("custom-background");document.body.style.backgroundImage='linear-gradient(rgba(8,10,17,.78),rgba(8,10,17,.86)),url("'+settings.customBackground+'")';}
     else{document.body.classList.remove("custom-background");document.body.style.backgroundImage="";}
     if(audio)updateEffects();
+    $("#toggleLabels").classList.toggle("active",settings.labels);
     $("#reverbAmount").value=settings.reverb;$("#reverbValue").value=settings.reverb+"%";
     $("#delayAmount").value=settings.delay;$("#delayValue").value=settings.delay+"%";
     $("#masterVolume").value=settings.volume;$("#volumeValue").value=settings.volume+"%";
@@ -424,7 +436,7 @@
   function connectMidi() {
     if(!navigator.requestMIDIAccess){showToast("MIDI input is not supported in this browser. The on-screen keyboard still works.");return;}
     navigator.requestMIDIAccess().then(access=>{
-      let ports=0;for(const input of access.inputs.values()){ports++;input.onmidimessage=event=>{const [status,note,velocity]=event.data,cmd=status&0xf0,id="hardware-"+(status&0x0f)+"-"+note;if(cmd===0x90&&velocity>0)playNote(note,id,velocity/127,false);else if(cmd===0x80||cmd===0x90)stopNote(id,false);};}
+      let ports=0;for(const input of access.inputs.values()){ports++;input.onmidimessage=event=>{const [status,note,velocity]=event.data,cmd=status&0xf0,id="hardware-"+(status&0x0f)+"-"+note;if(cmd===0x90&&velocity>0)playNote(note,id,velocity/127);else if(cmd===0x80||cmd===0x90)stopNote(id);};}
       showToast(ports?ports+" MIDI input(s) connected.":"No MIDI input found.",ports?"success":"");
       $("#midiButton").textContent=ports?"✓":"⌘";
     }).catch(()=>showToast("MIDI permission was not granted."));
