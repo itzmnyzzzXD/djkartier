@@ -234,7 +234,7 @@
     piano.classList.toggle("hide-computer",!showComputer);
   }
   function bindPianoKey(el,midi,baseId) {
-    const down=(e)=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);playNote(midi,baseId+"-"+e.pointerId);};
+    const down=(e)=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);playNote(midi,baseId+"-"+e.pointerId);checkPractice(midi);};
     const up=(e)=>{e.preventDefault();stopNote(baseId+"-"+e.pointerId);};
     el.addEventListener("pointerdown",down);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);
     el.addEventListener("contextmenu",e=>e.preventDefault());
@@ -258,7 +258,13 @@
   }
   function renderFavorites() {
     const entries=favorites.map(id=>instrumentData.find(i=>i.id===id)).filter(Boolean);
-    $("#favoriteList").innerHTML=entries.length?entries.slice(0,6).map(i=>'<button class="instrument-fav" data-quick-instrument="'+i.id+'"><span class="fav-dot" style="--fav-color:'+i.colour+'"></span>'+i.name+'</button>').join(""):'<div class="empty-favorites">Star sounds to pin them here.</div>';
+    const favHtml=entries.slice(0,6).map(i=>'<button class="instrument-fav" data-quick-instrument="'+i.id+'"><span class="fav-dot" style="--fav-color:'+i.colour+'"></span>'+i.name+'</button>').join("");
+    const presetHtml=savedPresets.slice(0,4).map(p=>'<button class="instrument-fav" data-quick-preset="'+p.id+'"><span class="fav-dot preset-dot"></span>'+p.name+'</button>').join("");
+    $("#favoriteList").innerHTML=(favHtml||'<div class="empty-favorites">Star sounds to pin them here.</div>')+(presetHtml?'<div class="favorite-section-label">SAVED PRESETS</div>'+presetHtml:"");
+  }
+  function loadSavedPreset(id) {
+    const preset=savedPresets.find(p=>p.id===id);if(!preset)return;
+    selectInstrument(preset.base);Object.assign(settings,preset.settings||{});applySettings();showToast("Loaded preset: "+preset.name,"success");
   }
   function toggleFavorite(id) {
     favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
@@ -302,7 +308,7 @@
   function toggleSequencer() {
     if(seqTimer){clearInterval(seqTimer);seqTimer=null;$("#sequencePlay").textContent="▶ Play beat";$("#stepStatus").textContent="16 STEPS · 4 BARS";$$(".step-cell").forEach(c=>c.classList.remove("playing"));return;}
     ensureAudio();seqStep=0;const beat=60000/clamp(Number($("#tempo").value)||110,50,180),stepMs=beat/4;
-    const tick=()=>{const activeRows=Object.keys(pattern).filter(k=>pattern[k].includes(seqStep));activeRows.forEach(drumSound);$$(".step-cell").forEach((el,i)=>el.classList.toggle("playing",i===seqStep));seqStep=(seqStep+1)%16;};
+    const tick=()=>{if(settings.metronome&&seqStep%4===0)metronomeClick(seqStep===0);const activeRows=Object.keys(pattern).filter(k=>pattern[k].includes(seqStep));activeRows.forEach(drumSound);$(".step-cell").forEach((el,i)=>el.classList.toggle("playing",i===seqStep));seqStep=(seqStep+1)%16;};
     tick();seqTimer=setInterval(tick,stepMs);$("#sequencePlay").textContent="Ⅱ Stop beat";
   }
 
@@ -358,7 +364,7 @@
   function confirmPreset() {
     const name=$("#presetName").value.trim();if(!name){showToast("Give your preset a name.");return;}
     const base=currentInstrument();savedPresets.unshift({id:"custom-"+Date.now(),name,base:base.id,settings:{filter:settings.filter,attack:settings.attack,release:settings.release,reverb:settings.reverb,delay:settings.delay}});
-    persist();closeModal();showToast("Preset saved. It stays on this device.","success");
+    persist();renderFavorites();closeModal();showToast("Preset saved. It stays on this device.","success");
   }
   function showSoundOptions() {
     const i=currentInstrument();
@@ -437,6 +443,7 @@
     const open=e.target.closest("[data-open-view]");if(open){setView(open.dataset.openView);return;}
     const instrument=e.target.closest("[data-instrument]");if(instrument){const fav=e.target.closest("[data-fav]");if(fav){e.stopPropagation();toggleFavorite(fav.dataset.fav);return;}selectInstrument(instrument.dataset.instrument);return;}
     const quick=e.target.closest("[data-quick-instrument]");if(quick){selectInstrument(quick.dataset.quickInstrument);setView("play");return;}
+    const quickPreset=e.target.closest("[data-quick-preset]");if(quickPreset){loadSavedPreset(quickPreset.dataset.quickPreset);setView("play");return;}
     const song=e.target.closest("[data-song]");if(song){const item=songs.find(s=>s.id===song.dataset.song);if(item)startSong(item);return;}
     const category=e.target.closest("[data-category]");if(category){selectedCategory=category.dataset.category;$$(".category-tab").forEach(b=>b.classList.toggle("active",b===category));renderInstrumentList();return;}
     const filter=e.target.closest("[data-song-filter]");if(filter){songFilter=filter.dataset.songFilter;$$(".filter-chip").forEach(b=>b.classList.toggle("active",b===filter));renderSongs();return;}
@@ -459,6 +466,7 @@
   $("#randomSound").addEventListener("click",()=>{const options=instrumentData.filter(i=>i.id!==currentInstrumentId);selectInstrument(options[Math.floor(Math.random()*options.length)].id);showToast("Random sound selected.");});
   $("#newRecording").addEventListener("click",()=>{setView("studio");startRecording();});
   $("#midiButton").addEventListener("click",connectMidi);
+  $("#menuButton").addEventListener("click",()=>$("#sidebar").classList.toggle("mobile-open"));
   $("#octaveDown").addEventListener("click",()=>{octave=clamp(octave-1,1,6);settings.octave=octave;renderPiano();persist();});
   $("#octaveUp").addEventListener("click",()=>{octave=clamp(octave+1,1,6);settings.octave=octave;renderPiano();persist();});
   $("#toggleLabels").addEventListener("click",()=>{settings.labels=!settings.labels;$("#toggleLabels").classList.toggle("active",settings.labels);renderPiano();persist();});
